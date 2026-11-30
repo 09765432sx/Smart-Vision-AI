@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Vision AI - Impaired Assistive Platform</title>
+  <link rel="stylesheet" href="style.css">
+  
+  <!-- TensorFlow.js Core and COCO-SSD Model CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@3.11.0/dist/tf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.2/dist/coco-ssd.min.js"></script>
+  
+  <!-- Tesseract.js for OCR & Currency Reading (NEWLY ADDED) -->
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.min.js"></script>
+</head>
+<body>
+
+  <!-- Top Glassmorphism Navigation Bar -->
+  <nav class="navbar">
+    <div class="brand">
+      <span class="logo-icon">👁️</span>
+      <span class="logo-text">SMART VISION <span class="highlight">AI</span></span>
+    </div>
+    <div class="nav-metrics">
+      <div class="status-pill" id="aiStatusPill">
+        <span class="dot yellow" id="statusDot"></span>
+        <span id="statusText">AI Model: Initializing...</span>
+      </div>
+      <div class="status-pill voice-pill">
+        <span class="mic-icon">🎙️</span>
+        <span id="voiceStatus">Voice Listener Active</span>
+      </div>
+    </div>
+  </nav>
+
+  <!-- EMERGENCY SOS OVERLAY MODAL -->
+  <div id="sosModal" class="sos-modal hidden">
+    <div class="sos-modal-card">
+      <div class="sos-alert-header">🚨 EMERGENCY SOS ACTIVATED</div>
+      <p id="sosStatusText">Fetching GPS Coordinates and Tracking Beacon...</p>
+      <div class="sos-coordinates-box" id="sosCoordsBox">
+        <p>Latitude: <strong id="sosLat">--</strong></p>
+        <p>Longitude: <strong id="sosLon">--</strong></p>
+        <p>Google Maps: <a id="sosMapLink" href="#" target="_blank">Not Generated</a></p>
+      </div>
+      <button class="btn btn-close-sos" onclick="closeSOSModal()">DISMISS EMERGENCY ALERT</button>
+    </div>
+  </div>
+
+  <!-- LANDING HERO SECTION -->
+  <section id="heroSection" class="hero-container">
+    <div class="hero-glow"></div>
+    <div class="hero-card">
+      <span class="category-tag">ASSISTIVE SPATIAL COMPUTER VISION PLATFORM</span>
+      <h1>Smart Vision AI for Impaired Persons</h1>
+      <p>Real-Time Object Triangulation • Spatial Meter Metrics • Currency Note Reader • Low-Light Detection • Emergency SOS Protocol</p>
+
+      <div class="hero-actions">
+        <button class="btn btn-launch" onclick="openStudioView()">
+          <span class="btn-icon">🎥</span> LAUNCH DETECTION CAMERA
+        </button>
+        <p class="command-hint">Voice Command: Say <strong>"Detect Camera"</strong>, <strong>"Start Camera"</strong>, or <strong>"Read Note"</strong></p>
+      </div>
+
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="icon">🎯</div>
+          <h3>Multi-Object Triangulation</h3>
+          <p>Scans and identifies multiple concurrent threats in real-time without speech overlap.</p>
+        </div>
+        <div class="feature-card">
+          <div class="icon">💵</div>
+          <h3>Currency & Text OCR</h3>
+          <p>Reads Indian currency notes (₹10 to ₹500) and medicine labels via voice command.</p>
+        </div>
+        <div class="feature-card">
+          <div class="icon">💡</div>
+          <h3>Night-Vision Sensor</h3>
+          <p>Analyzes ambient frame brightness to alert the user in low-light/dark environments.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CAMERA STUDIO HUD VIEW -->
+  <section id="studioSection" class="studio-container hidden">
+    
+    <div class="studio-topbar">
+      <button class="btn-back" onclick="openHomeView()">← EXIT STUDIO</button>
+      <div class="hud-label">CYBER-VISION ASSISTIVE HUD DASHBOARD</div>
+      <div class="feed-pill" id="feedPill">STREAM OFFLINE</div>
+    </div>
+
+    <div class="studio-grid">
+      
+      <!-- LEFT COLUMN: Camera Viewport Canvas -->
+      <div class="viewport-column">
+        <div class="camera-card" id="cameraCard">
+          <div class="video-container">
+            <video id="webcam" autoplay playsinline muted></video>
+            <canvas id="canvas"></canvas>
+            <div class="scanner-line" id="scannerLine"></div>
+          </div>
+        </div>
+
+        <div class="control-row">
+          <button id="btnStart" class="btn btn-start" onclick="startCamera()">▶ START CAMERA</button>
+          <button id="btnStop" class="btn btn-stop" onclick="stopCamera()">⏹ STOP CAMERA</button>
+          <button id="btnOCR" class="btn btn-lang" onclick="captureAndReadText()">💵 READ NOTE</button>
+          <button id="btnLang" class="btn btn-lang" onclick="toggleLanguage()">🌐 LANG: ENG</button>
+          <button id="btnSOS" class="btn btn-sos" onclick="triggerEmergencySOS()">🚨 SOS ALERT</button>
+        </div>
+      </div>
+
+      <!-- RIGHT COLUMN: Analytics Side Panel -->
+      <div class="analytics-column">
+        
+        <!-- Live Voice Command Terminal -->
+        <div class="panel-card voice-card">
+          <div class="panel-header">
+            <span>🎙️ LIVE VOICE COMMAND TERMINAL</span>
+            <span class="live-pulse"></span>
+          </div>
+          <div class="voice-box">
+            <span id="liveVoiceText">Listening for commands ("Start Camera", "Read Note", "SOS")...</span>
+          </div>
+        </div>
+
+        <!-- Telemetry Live Stats -->
+        <div class="panel-card telemetry-card">
+          <div class="panel-header">📊 REAL-TIME TELEMETRY ANALYTICS</div>
+          <div class="stat-item">
+            <span>Objects Detected:</span>
+            <strong id="objectCount">0</strong>
+          </div>
+          <div class="stat-item">
+            <span>Primary Threat / Target:</span>
+            <strong id="closestTarget">None</strong>
+          </div>
+          <div class="stat-item">
+            <span>Ambient Light Level:</span>
+            <strong id="lightLevelText">Analyzing...</strong>
+          </div>
+          <div class="stat-item">
+            <span>Inference Speed:</span>
+            <strong id="inferenceTime">0 ms</strong>
+          </div>
+        </div>
+
+        <!-- System & Speech Audio Event Console Log -->
+        <div class="panel-card console-card">
+          <div class="panel-header">📡 SYSTEM & AUDIO LOG CONSOLE</div>
+          <div id="consoleBox" class="console-box">
+            <p class="log-line sys">> Vision Engine Core Loaded Successfully...</p>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Modular Script Pipelines (Order Matters) -->
+  <script src="speechEngine.js"></script>
+  <script src="sosEngine.js"></script>
+  <script src="visionEnhancer.js"></script>
+  <script src="ocrEngine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
